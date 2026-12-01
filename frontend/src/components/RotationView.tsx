@@ -18,7 +18,7 @@ export default function RotationView({ rotation, busy, onUseNow, onPlan }: {
       {rotation.dry_run
         ? (
           <div className="notice banner">
-            <span><strong>Dry run</strong> · {rotation.order.length} songs, nothing changed</span>
+            <span><strong>Preview</strong> · {rotation.order.length} songs</span>
             <div className="actions">
               <button className="small" disabled={busy || !rotation.order.length} onClick={onPlan}>Use for next rotation</button>
               <button className="small primary" disabled={busy || !rotation.order.length} onClick={onUseNow}>Use now</button>

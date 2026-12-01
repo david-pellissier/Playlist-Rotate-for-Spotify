@@ -100,7 +100,7 @@ export default function PlaylistPage() {
               <button disabled={working} onClick={clearCooldowns}>Clear cooldowns</button>
               <a className="button" href={api.exportUrl(id)} download>Export configuration</a>
             </Menu>
-            <button disabled={working} onClick={() => rotate(true)}>Dry run</button>
+            <button disabled={working} onClick={() => rotate(true)}>Preview</button>
             <button className="primary" disabled={working} onClick={() => rotate(false)}>Rotate now</button>
           </div>
         </div>
@@ -123,7 +123,7 @@ export default function PlaylistPage() {
       {playlist.planned_count > 0 && (
         <div className="notice banner">
           <span>
-            <strong>Next rotation planned.</strong> It will use the {playlist.planned_count} songs picked from a dry run.
+            <strong>Next rotation planned.</strong> It will use the {playlist.planned_count} songs picked from a preview.
           </span>
           <button className="small" disabled={working} onClick={cancelPlan}>Cancel plan</button>
         </div>
@@ -144,7 +144,7 @@ export default function PlaylistPage() {
         : (
           <div className="empty-state">
             <h2>No preview yet</h2>
-            <button disabled={working} onClick={() => rotate(true)}>Run a dry run</button>
+            <button disabled={working} onClick={() => rotate(true)}>Preview the next rotation</button>
           </div>
         ))}
     </section>
