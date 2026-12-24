@@ -80,6 +80,7 @@ export const api = {
   rotate: (id: number, dryRun: boolean) => request<Rotation>(`/playlists/${id}/rotate?dry_run=${dryRun}`, "POST"),
   rotatePlanned: (id: number, order: Pick[]) =>
     request<Rotation>(`/playlists/${id}/rotate/planned`, "POST", plannedTracks(order)),
+  plan: (id: number) => request<Rotation>(`/playlists/${id}/plan`),
   savePlan: (id: number, order: Pick[]) => request<void>(`/playlists/${id}/plan`, "PUT", plannedTracks(order)),
   cancelPlan: (id: number) => request<void>(`/playlists/${id}/plan`, "DELETE"),
 };

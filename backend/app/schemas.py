@@ -182,6 +182,7 @@ class SelectionOut(BaseModel):
 
 class RotationOut(BaseModel):
     dry_run: bool
+    planned: bool = False
     selections: list[SelectionOut]
     missing_artists: list[str]
     skipped_artists: list[str]

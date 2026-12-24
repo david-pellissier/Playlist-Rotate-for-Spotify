@@ -130,6 +130,7 @@ export interface Pick {
 
 export interface Rotation {
   dry_run: boolean;
+  planned: boolean;
   selections: { artist_name: string; eligible: number; cooldown: number; picks: Pick[] }[];
   missing_artists: string[];
   skipped_artists: string[];

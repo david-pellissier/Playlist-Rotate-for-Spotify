@@ -12,7 +12,7 @@ from ..catalog import Entry, album_automatic_exclusion, load_catalog, song_artis
 from ..db import get_session
 from ..models import Album, DisabledAlbum, EnabledAlbum, EnabledTrack, Playlist, PlaylistTrack, Rule, Track, utcnow
 from ..progress import running_jobs
-from ..rotation import Pick, RotationPlan, new_release_cutoff, refresh_catalog, rotate
+from ..rotation import Pick, RotationPlan, new_release_cutoff, refresh_catalog, replay_plan, rotate
 from ..schemas import (
     AlbumOut, ArtistOut, CatalogOut, PickOut, PlaylistIn, PlaylistOut, PlaylistSummary, ProgressOut,
     EnabledIn, PlanIn, RotationOut, RuleIn, RuleOut, SelectionOut, TrackOut,
@@ -289,6 +289,14 @@ async def rotate_planned(
     data: PlanIn, playlist: Playlist = Depends(get_playlist), session: Session = Depends(get_session)
 ):
     return rotation_out(await rotate(session, playlist, False, planned=planned_tracks(data)), False)
+
+
+@router.get("/{playlist_id}/plan", response_model=RotationOut)
+def read_plan(playlist: Playlist = Depends(get_playlist), session: Session = Depends(get_session)):
+    if not playlist.planned_tracks:
+        raise HTTPException(404, "No rotation planned")
+    plan = replay_plan(session, playlist, playlist_scope(session, playlist), playlist.planned_tracks)
+    return rotation_out(plan, True).model_copy(update={"planned": True})
 
 
 @router.put("/{playlist_id}/plan", status_code=204)

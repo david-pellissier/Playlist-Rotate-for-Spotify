@@ -1,4 +1,4 @@
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useCoverAccent, usePageTheme } from "../coverAccent";
@@ -28,6 +28,11 @@ export default function PlaylistPage() {
     setCatalogVersion((v) => v + 1);
   });
   const working = action.busy || progress !== null;
+  const hasPlan = (playlist?.planned_count ?? 0) > 0;
+
+  useEffect(() => {
+    if (hasPlan && !rotation) api.plan(id).then(setRotation, () => {});
+  }, [id, hasPlan]);
 
   async function rotate(dryRun: boolean) {
     if (!dryRun && !confirm("Replace the Spotify playlist content now?")) return;
@@ -49,12 +54,14 @@ export default function PlaylistPage() {
   }
 
   async function planNext() {
-    await action.run(() => api.savePlan(id, rotation!.order));
+    const saved = await action.run(() => api.savePlan(id, rotation!.order).then(() => true));
+    if (saved) setRotation({ ...rotation!, planned: true });
     reload();
   }
 
   async function cancelPlan() {
     await action.run(() => api.cancelPlan(id));
+    if (rotation?.planned) setRotation({ ...rotation, planned: false });
     reload();
   }
 
