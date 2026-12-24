@@ -98,6 +98,7 @@ class Playlist(Base):
     name: Mapped[str] = mapped_column(unique=True)
     spotify_target: Mapped[str]
     spotify_playlist_id: Mapped[str | None]
+    test_mode: Mapped[bool] = mapped_column(default=False)
     artists: Mapped[str] = mapped_column(Text, default="")
     songs_per_artist: Mapped[int] = mapped_column(default=3)
     max_artists: Mapped[int | None]

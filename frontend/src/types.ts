@@ -21,6 +21,7 @@ export type ArtistSelection = "fair" | "random";
 export interface PlaylistInput {
   name: string;
   spotify_target: string;
+  test_mode: boolean;
   artists: string;
   songs_per_artist: number;
   max_artists: number | null;
@@ -56,6 +57,7 @@ export interface PlaylistSummary {
   id: number;
   name: string;
   spotify_target: string;
+  test_mode: boolean;
   artist_count: number;
   enabled: boolean;
   update_interval_days: number;

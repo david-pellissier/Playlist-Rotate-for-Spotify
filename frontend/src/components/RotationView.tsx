@@ -7,8 +7,9 @@ const SOURCE_BADGES = {
   cooldown: <span className="badge warning">From cooldown</span>,
 };
 
-export default function RotationView({ rotation, busy, onRegenerate, onReplace, onUseNow, onPlan, onCancelPlan }: {
+export default function RotationView({ rotation, testMode, busy, onRegenerate, onReplace, onUseNow, onPlan, onCancelPlan }: {
   rotation: Rotation;
+  testMode: boolean;
   busy: boolean;
   onRegenerate: () => void;
   onReplace: (trackId: string) => void;
@@ -32,7 +33,7 @@ export default function RotationView({ rotation, busy, onRegenerate, onReplace, 
             </div>
           </div>
         )
-        : <p className="success"><strong>Playlist updated</strong> · {summary(rotation)}</p>}
+        : <p className="success"><strong>{testMode ? "Test rotation done" : "Playlist updated"}</strong> · {summary(rotation)}</p>}
       {rotation.skipped_artists.length > 0 && (
         <p className="muted">
           <strong>Sitting out:</strong> {rotation.skipped_artists.join(", ")}

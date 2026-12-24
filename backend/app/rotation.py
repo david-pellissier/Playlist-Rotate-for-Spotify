@@ -229,11 +229,7 @@ async def rewind(session: Session, playlist: Playlist, rotation: Rotation) -> No
         raise RotationError("This rotation has no songs to put back")
     with track(playlist.id) as progress:
         async with rotation_lock:
-            progress.start("Updating the Spotify playlist")
-            if not playlist.spotify_playlist_id:
-                playlist.spotify_playlist_id = await spotify.resolve_playlist(playlist.spotify_target)
-            uris = [item.track.uri for item in rotation.tracks]
-            await spotify.replace_playlist_items(playlist.spotify_playlist_id, uris)
+            await _update_spotify(playlist, [item.track.uri for item in rotation.tracks], progress)
             mark_current(session, playlist, [item.track_id for item in rotation.tracks])
             session.add(Rotation(
                 playlist_id=playlist.id,
@@ -260,6 +256,15 @@ def mark_current(session: Session, playlist: Playlist, track_ids: list[str]) -> 
     )
 
 
+async def _update_spotify(playlist: Playlist, uris: list[str], progress: Progress) -> None:
+    if playlist.test_mode:
+        return
+    progress.start("Updating the Spotify playlist")
+    if not playlist.spotify_playlist_id:
+        playlist.spotify_playlist_id = await spotify.resolve_playlist(playlist.spotify_target)
+    await spotify.replace_playlist_items(playlist.spotify_playlist_id, uris)
+
+
 async def _rotate(
     session: Session,
     playlist: Playlist,
@@ -281,10 +286,7 @@ async def _rotate(
             return plan
         if not plan.order:
             raise RotationError("No eligible tracks to put in the playlist")
-        progress.start("Updating the Spotify playlist")
-        if not playlist.spotify_playlist_id:
-            playlist.spotify_playlist_id = await spotify.resolve_playlist(playlist.spotify_target)
-        await spotify.replace_playlist_items(playlist.spotify_playlist_id, [p.entry.track.uri for p in plan.order])
+        await _update_spotify(playlist, [pick.entry.track.uri for pick in plan.order], progress)
         apply_rotation(session, playlist, plan, now, trigger)
         playlist.planned_tracks = None
         session.commit()

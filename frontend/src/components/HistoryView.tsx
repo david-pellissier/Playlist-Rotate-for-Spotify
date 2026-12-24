@@ -6,8 +6,9 @@ import type { RotationSummary, RotationTrigger } from "../types";
 
 const TRIGGERS: Record<RotationTrigger, string> = { scheduled: "Scheduled", manual: "Manual", rewind: "Rewind" };
 
-export default function HistoryView({ playlistId, version, onRewound }: {
+export default function HistoryView({ playlistId, testMode, version, onRewound }: {
   playlistId: number;
+  testMode: boolean;
   version: number;
   onRewound: () => void;
 }) {
@@ -27,7 +28,7 @@ export default function HistoryView({ playlistId, version, onRewound }: {
 
   async function rewindTo(rotation: RotationSummary) {
     const question = `Put the ${rotation.track_count} songs of ${formatDate(rotation.rotated_at)} back in the Spotify playlist?`;
-    if (!confirm(`${question} Play counts and cooldowns don't change.`)) return;
+    if (!testMode && !confirm(`${question} Play counts and cooldowns don't change.`)) return;
     if (await rewind.run(() => api.rewind(playlistId, rotation.id).then(() => true))) {
       setPage(1);
       setOpenId(undefined);

@@ -15,6 +15,7 @@ function defaults(settings: Settings): PlaylistInput {
   return {
     name: "",
     spotify_target: "",
+    test_mode: false,
     artists: "",
     songs_per_artist: 3,
     max_artists: null,
@@ -96,7 +97,7 @@ export default function PlaylistFormPage() {
       </div>
 
       <Panel title="General">
-        <div className="field-grid">
+        <div className="field-grid three-columns">
           <label>
             Name
             <input required value={form.name} onChange={(e) => set("name", e.target.value)} />
@@ -108,6 +109,12 @@ export default function PlaylistFormPage() {
             </span>
             <input required value={form.spotify_target} onChange={(e) => set("spotify_target", e.target.value)} />
           </label>
+          <Checkbox
+            label="Test playlist"
+            info="Rotates like any other playlist, but nothing is changed on Spotify."
+            checked={form.test_mode}
+            onChange={(v) => set("test_mode", v)}
+          />
         </div>
         <label>
           <span>

@@ -52,11 +52,11 @@ export default function PlaylistPage() {
   }
 
   function rotateNow() {
-    if (confirm("Replace the Spotify playlist content now?")) show(() => api.rotate(id, false));
+    if (playlist!.test_mode || confirm("Replace the Spotify playlist content now?")) show(() => api.rotate(id, false));
   }
 
   async function useNow() {
-    if (!confirm("Replace the Spotify playlist content with this preview now?")) return;
+    if (!playlist!.test_mode && !confirm("Replace the Spotify playlist content with this preview now?")) return;
     const result = await action.run(() => api.rotatePlanned(id, rotation!.order));
     if (result) setRotation(result);
     reload();
@@ -127,9 +127,11 @@ export default function PlaylistPage() {
           <PlaylistCover name={playlist.name} url={playlist.cover_url} size="large" />
         </div>
         <div className="page-title">
-          {playlist.spotify_target !== playlist.name && (
-            <span className="hero-eyebrow">Playlist · {playlist.spotify_target}</span>
-          )}
+          {playlist.test_mode
+            ? <span className="hero-eyebrow">Test playlist</span>
+            : playlist.spotify_target !== playlist.name && (
+              <span className="hero-eyebrow">Playlist · {playlist.spotify_target}</span>
+            )}
           <h1>{playlist.name}</h1>
           <div className="actions">
             <ScheduleToggle enabled={playlist.enabled} error={playlist.last_error} busy={working} onToggle={toggleSchedule} />
@@ -172,7 +174,12 @@ export default function PlaylistPage() {
 
       {tab === "songs" && <CatalogView playlistId={id} albumsOnly={playlist.albums_only} version={catalogVersion} />}
       {tab === "history" && (
-        <HistoryView playlistId={id} version={catalogVersion} onRewound={() => setCatalogVersion((v) => v + 1)} />
+        <HistoryView
+          playlistId={id}
+          testMode={playlist.test_mode}
+          version={catalogVersion}
+          onRewound={() => setCatalogVersion((v) => v + 1)}
+        />
       )}
       {tab === "rotation" && (rotation
         ? (
@@ -180,6 +187,7 @@ export default function PlaylistPage() {
             {previewEdit.error && <p className="error">{previewEdit.error}</p>}
             <RotationView
               rotation={rotation}
+              testMode={playlist.test_mode}
               busy={working || previewEdit.busy}
               onRegenerate={regenerate}
               onReplace={replaceSong}

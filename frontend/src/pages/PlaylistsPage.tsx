@@ -16,7 +16,7 @@ export default function PlaylistsPage() {
   const navigate = useNavigate();
 
   async function rotate(playlist: PlaylistSummary) {
-    if (!confirm(`Replace the content of "${playlist.name}" on Spotify now?`)) return;
+    if (!playlist.test_mode && !confirm(`Replace the content of "${playlist.name}" on Spotify now?`)) return;
     setRotatingId(playlist.id);
     await action.run(() => api.rotate(playlist.id, false));
     setRotatingId(undefined);
@@ -92,6 +92,7 @@ function PlaylistCard({ playlist: p, busy, rotating, onToggle, onRotate }: {
         </div>
       </div>
       <p className="playlist-card-meta">
+        {p.test_mode && "Test · "}
         {p.artist_count} {p.artist_count === 1 ? "artist" : "artists"} ·{" "}
         {p.update_interval_days === 1 ? "daily" : `every ${p.update_interval_days} days`}
       </p>

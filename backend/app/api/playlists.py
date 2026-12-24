@@ -63,6 +63,7 @@ def list_playlists(session: Session = Depends(get_session)):
             id=p.id,
             name=p.name,
             spotify_target=p.spotify_target,
+            test_mode=p.test_mode,
             artist_count=artist_count(session, p),
             enabled=p.enabled,
             update_interval_days=p.update_interval_days,

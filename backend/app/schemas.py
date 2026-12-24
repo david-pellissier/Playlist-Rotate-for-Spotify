@@ -44,6 +44,7 @@ class RuleOut(RuleIn):
 class PlaylistSettings(Schema):
     name: str = Field(min_length=1)
     spotify_target: str = Field(min_length=1)
+    test_mode: bool = False
     artists: str
     songs_per_artist: int = Field(ge=1)
     max_artists: int | None = Field(default=None, ge=1)
@@ -90,6 +91,7 @@ class PlaylistSummary(Schema):
     id: int
     name: str
     spotify_target: str
+    test_mode: bool
     artist_count: int
     enabled: bool
     update_interval_days: int
