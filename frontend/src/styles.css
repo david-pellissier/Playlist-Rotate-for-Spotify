@@ -228,6 +228,7 @@ main {
 .stat,
 .table-wrap,
 .job-progress,
+.rotation-banner,
 .form-footer,
 .playlist-card,
 .album,
@@ -621,6 +622,18 @@ span.success:not(.badge) {
   gap: 12px;
 }
 
+.rotation-banner {
+  padding: 12px 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.rotation-banner.planned {
+  --button-bg: color-mix(in srgb, var(--accent) 18%, transparent);
+  --button-hover: color-mix(in srgb, var(--accent) 28%, transparent);
+  background: var(--accent-soft);
+}
+
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -935,6 +948,11 @@ span.success:not(.badge) {
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
+}
+
+.stat .planned {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .tabs {

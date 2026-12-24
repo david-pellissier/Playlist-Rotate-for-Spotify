@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useCoverAccent, usePageTheme } from "../coverAccent";
@@ -146,7 +146,11 @@ export default function PlaylistPage() {
       </div>
 
       <div className="stats">
-        <Stat label="Next rotation" value={playlist.enabled ? formatDate(playlist.next_rotation_at) : "—"} />
+        <Stat
+          label="Next rotation"
+          value={playlist.enabled ? formatDate(playlist.next_rotation_at) : "—"}
+          hint={hasPlan && <span className="planned">Planned</span>}
+        />
         <Stat label="Schedule" value={formatSchedule(playlist.update_interval_days, playlist.rotation_time)} />
         <Stat
           label="Songs per rotation"
@@ -159,12 +163,6 @@ export default function PlaylistPage() {
       {progress ? <JobProgress progress={progress} /> : action.busy && <p className="muted">Working…</p>}
       {action.error && <p className="error">{action.error}</p>}
       {playlist.last_error && <p className="error"><strong>Last rotation failed:</strong> {playlist.last_error}</p>}
-      {playlist.planned_count > 0 && (
-        <div className="notice banner">
-          <strong>Next rotation planned</strong>
-          <button className="small" disabled={working} onClick={cancelPlan}>Cancel plan</button>
-        </div>
-      )}
 
       <div className="tabs" role="tablist">
         <TabButton active={tab === "songs"} onClick={() => setTab("songs")}>Songs</TabButton>
@@ -187,6 +185,7 @@ export default function PlaylistPage() {
               onReplace={replaceSong}
               onUseNow={useNow}
               onPlan={planNext}
+              onCancelPlan={cancelPlan}
             />
           </>
         )
@@ -199,7 +198,7 @@ export default function PlaylistPage() {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
+function Stat({ label, value, hint }: { label: string; value: string; hint?: ReactNode }) {
   return (
     <div className="stat">
       <span className="stat-label">{label}</span>

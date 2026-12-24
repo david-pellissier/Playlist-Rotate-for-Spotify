@@ -7,21 +7,23 @@ const SOURCE_BADGES = {
   cooldown: <span className="badge warning">From cooldown</span>,
 };
 
-export default function RotationView({ rotation, busy, onRegenerate, onReplace, onUseNow, onPlan }: {
+export default function RotationView({ rotation, busy, onRegenerate, onReplace, onUseNow, onPlan, onCancelPlan }: {
   rotation: Rotation;
   busy: boolean;
   onRegenerate: () => void;
   onReplace: (trackId: string) => void;
   onUseNow: () => void;
   onPlan: () => void;
+  onCancelPlan: () => void;
 }) {
   return (
     <div className="stack">
       {rotation.dry_run
         ? (
-          <div className="notice banner">
+          <div className={rotation.planned ? "rotation-banner banner planned" : "rotation-banner banner"}>
             <span><strong>{rotation.planned ? "Next rotation" : "Preview"}</strong> · {summary(rotation)}</span>
             <div className="actions">
+              {rotation.planned && <button className="small" disabled={busy} onClick={onCancelPlan}>Cancel</button>}
               <button className="small" disabled={busy} onClick={onRegenerate}>Regenerate</button>
               {!rotation.planned && (
                 <button className="small" disabled={busy || !rotation.order.length} onClick={onPlan}>Save next rotation</button>
