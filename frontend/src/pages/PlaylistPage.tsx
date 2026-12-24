@@ -130,9 +130,11 @@ export default function PlaylistPage() {
           {playlist.test_mode
             ? <span className="hero-eyebrow">Test playlist</span>
             : playlist.spotify_target !== playlist.name && (
-              <span className="hero-eyebrow">Playlist · {playlist.spotify_target}</span>
+              <span className="hero-eyebrow">
+                Playlist · <SpotifyLink id={playlist.spotify_id}>{playlist.spotify_target}</SpotifyLink>
+              </span>
             )}
-          <h1>{playlist.name}</h1>
+          <h1><SpotifyLink id={playlist.spotify_id}>{playlist.name}</SpotifyLink></h1>
           <div className="actions">
             <ScheduleToggle enabled={playlist.enabled} error={playlist.last_error} busy={working} onToggle={toggleSchedule} />
             <Link className="button" to={`/playlists/${id}/edit`}>Edit</Link>
@@ -204,6 +206,10 @@ export default function PlaylistPage() {
         ))}
     </section>
   );
+}
+
+function SpotifyLink({ id, children }: { id: string | null; children: string }) {
+  return id ? <a href={`spotify:playlist:${id}`} title="Open in Spotify">{children}</a> : children;
 }
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: ReactNode }) {

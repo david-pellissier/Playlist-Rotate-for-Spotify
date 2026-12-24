@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from .config import env
 from .db import Base, engine
+from .spotify import parse_playlist_id
 
 log = logging.getLogger(__name__)
 
@@ -130,6 +131,10 @@ class Playlist(Base):
             self.spotify_playlist_id = None
             self.cover = None
         self.spotify_target = target
+
+    @property
+    def spotify_id(self) -> str | None:
+        return self.spotify_playlist_id or parse_playlist_id(self.spotify_target)
 
     @property
     def planned_count(self) -> int:

@@ -71,7 +71,7 @@ class PlaylistOut(PlaylistIn):
     id: int
     artist_count: int = 0
     planned_count: int = 0
-    spotify_playlist_id: str | None
+    spotify_id: str | None
     last_rotated_at: UtcDatetime | None
     next_rotation_at: UtcDatetime
     last_error: str | None

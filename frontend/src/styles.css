@@ -815,6 +815,11 @@ span.success:not(.badge) {
   line-height: 1;
 }
 
+.playlist-hero h1 a,
+.hero-eyebrow a {
+  color: inherit;
+}
+
 .playlist-hero .actions {
   justify-content: flex-start;
   margin-top: 18px;

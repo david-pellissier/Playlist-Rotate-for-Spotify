@@ -6,7 +6,7 @@ from sqlalchemy import select
 from .db import SessionLocal
 from .models import Playlist, PlaylistCover, utcnow
 from .rotation import rotation_lock
-from .spotify import RateLimitError, SpotifyError, parse_playlist_id, spotify
+from .spotify import RateLimitError, SpotifyError, spotify
 
 log = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ async def refresh_covers() -> None:
         return
     with SessionLocal() as session:
         for playlist in session.scalars(select(Playlist)).all():
-            spotify_id = playlist.spotify_playlist_id or parse_playlist_id(playlist.spotify_target)
+            spotify_id = playlist.spotify_id
             now = utcnow()
             if not spotify_id or not cover_due(playlist, now):
                 continue
