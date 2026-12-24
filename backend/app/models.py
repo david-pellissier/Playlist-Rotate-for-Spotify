@@ -17,6 +17,7 @@ DEFAULT_KEYWORDS = (
 )
 SPOTIFY_LINK = re.compile(r"(?:open\.spotify\.com/(?:intl-[\w-]+/)?|spotify:)(artist|album|track|playlist)[/:]([A-Za-z0-9]{22})")
 ARTISTS_SUFFIX = "#artists"
+INLINE_COMMENT = re.compile(r"\s#")
 
 
 def link_kind(entry: str, kind: str) -> str:
@@ -141,7 +142,7 @@ class Playlist(Base):
 
     @property
     def entries(self) -> list[str]:
-        lines = (line.strip() for line in self.artists.splitlines())
+        lines = (INLINE_COMMENT.split(line, 1)[0].strip() for line in self.artists.splitlines())
         return list(dict.fromkeys(line for line in lines if line and not line.startswith("#")))
 
     @property

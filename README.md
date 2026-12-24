@@ -70,7 +70,7 @@ One entry per line:
 | Song link | The song |
 | Playlist link | The playlist's songs |
 | Playlist link ending in `#artists` | The whole catalog of each song's main artist |
-| Line starting with `#` | Nothing |
+| Line starting with `#`, or text after ` #` | Nothing |
 
 Whole catalogs are filtered and checked for new releases; songs from links are not. Linked playlists must be your own.
 
