@@ -145,6 +145,19 @@ def replay_plan(session: Session, playlist: Playlist, scope: Scope, planned: lis
     return RotationPlan(selections, scope.missing, skipped, order)
 
 
+def replacement_pick(
+    playlist: Playlist, entries: list[Entry], planned: list[list[str]], rejected: list[str], now: datetime
+) -> Pick | None:
+    sources = dict(planned)
+    planned_new = sum(sources.get(entry.track.id) == "new" for entry in entries)
+    others = [entry for entry in entries if entry.track.id not in sources]
+    fresh = [entry for entry in others if entry.track.id not in rejected]
+    max_new = max(0, playlist.max_new_releases - planned_new)
+    cutoff = new_release_cutoff(playlist, now)
+    picks = select_tracks(fresh, 1, max_new, cutoff) or select_tracks(others, 1, max_new, cutoff)
+    return picks[0] if picks else None
+
+
 def artist_selection(
     playlist: Playlist, artist: Artist, entries: list[Entry], picks: list[Pick], min_cooldown: int
 ) -> ArtistSelection:

@@ -11,7 +11,7 @@ import RotationView from "../components/RotationView";
 import ScheduleToggle from "../components/ScheduleToggle";
 import { formatDate, formatSchedule } from "../format";
 import { useAction, useLoader } from "../hooks";
-import type { Rotation } from "../types";
+import type { Pick, Rotation } from "../types";
 
 type Tab = "songs" | "rotation" | "history";
 
@@ -21,8 +21,10 @@ export default function PlaylistPage() {
   usePageTheme(useCoverAccent(playlist?.cover_url ?? null));
   const [tab, setTab] = useState<Tab>("songs");
   const [rotation, setRotation] = useState<Rotation>();
+  const [rejected, setRejected] = useState<string[]>([]);
   const [catalogVersion, setCatalogVersion] = useState(0);
   const action = useAction();
+  const previewEdit = useAction();
   const progress = useJobProgress(id, action.busy, () => {
     reload();
     setCatalogVersion((v) => v + 1);
@@ -34,15 +36,23 @@ export default function PlaylistPage() {
     if (hasPlan && !rotation) api.plan(id).then(setRotation, () => {});
   }, [id, hasPlan]);
 
-  async function rotate(dryRun: boolean) {
-    if (!dryRun && !confirm("Replace the Spotify playlist content now?")) return;
-    const result = await action.run(() => api.rotate(id, dryRun));
+  async function show(load: () => Promise<Rotation>) {
+    const result = await action.run(load);
     if (result) {
       setRotation(result);
+      setRejected([]);
       setTab("rotation");
     }
     reload();
     setCatalogVersion((v) => v + 1);
+  }
+
+  function preview() {
+    show(() => (hasPlan ? api.plan(id) : api.rotate(id, true)));
+  }
+
+  function rotateNow() {
+    if (confirm("Replace the Spotify playlist content now?")) show(() => api.rotate(id, false));
   }
 
   async function useNow() {
@@ -51,6 +61,26 @@ export default function PlaylistPage() {
     if (result) setRotation(result);
     reload();
     setCatalogVersion((v) => v + 1);
+  }
+
+  async function regenerate() {
+    const result = await previewEdit.run(() => api.regenerate(id));
+    if (!result) return;
+    setRotation(result);
+    setRejected([]);
+  }
+
+  async function replaceSong(trackId: string) {
+    const replacement = await previewEdit.run(() => api.replaceSong(id, rotation!.order, trackId, rejected));
+    if (!replacement) return;
+    const swap = (pick: Pick) => (pick.track_id === trackId ? replacement : pick);
+    setRotation({
+      ...rotation!,
+      planned: false,
+      selections: rotation!.selections.map((selection) => ({ ...selection, picks: selection.picks.map(swap) })),
+      order: rotation!.order.map(swap),
+    });
+    setRejected([...rejected, trackId]);
   }
 
   async function planNext() {
@@ -109,8 +139,8 @@ export default function PlaylistPage() {
               <button disabled={working} onClick={clearCooldowns}>Clear cooldowns</button>
               <a className="button" href={api.exportUrl(id)} download>Export configuration</a>
             </Menu>
-            <button disabled={working} onClick={() => rotate(true)}>Preview</button>
-            <button className="primary" disabled={working} onClick={() => rotate(false)}>Rotate now</button>
+            <button disabled={working} onClick={preview}>Preview</button>
+            <button className="primary" disabled={working} onClick={rotateNow}>Rotate now</button>
           </div>
         </div>
       </div>
@@ -147,10 +177,22 @@ export default function PlaylistPage() {
         <HistoryView playlistId={id} version={catalogVersion} onRewound={() => setCatalogVersion((v) => v + 1)} />
       )}
       {tab === "rotation" && (rotation
-        ? <RotationView rotation={rotation} busy={working} onUseNow={useNow} onPlan={planNext} />
+        ? (
+          <>
+            {previewEdit.error && <p className="error">{previewEdit.error}</p>}
+            <RotationView
+              rotation={rotation}
+              busy={working || previewEdit.busy}
+              onRegenerate={regenerate}
+              onReplace={replaceSong}
+              onUseNow={useNow}
+              onPlan={planNext}
+            />
+          </>
+        )
         : (
           <div className="empty-state">
-            <button disabled={working} onClick={() => rotate(true)}>Preview the next rotation</button>
+            <button disabled={working} onClick={preview}>Preview the next rotation</button>
           </div>
         ))}
     </section>

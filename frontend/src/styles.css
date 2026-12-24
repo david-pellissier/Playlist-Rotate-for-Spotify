@@ -311,6 +311,23 @@ button.ghost.danger:hover:not(:disabled) {
   background: var(--danger-soft);
 }
 
+button.icon-button {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -8px;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+button.icon-button:hover:not(:disabled) {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
 button.small,
 .button.small {
   height: 32px;
@@ -1466,9 +1483,13 @@ ul.plain li {
 }
 
 ul.plain li.pick {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+ul.plain li.pick > div {
+  min-width: 0;
 }
 
 ul.plain li.pick .row {
@@ -1858,6 +1879,11 @@ tbody tr.history-detail:hover td {
 
   button.small,
   .button.small {
+    height: 38px;
+  }
+
+  button.icon-button {
+    width: 38px;
     height: 38px;
   }
 

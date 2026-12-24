@@ -173,6 +173,11 @@ class PlanIn(BaseModel):
     tracks: list[PlannedTrack] = Field(min_length=1)
 
 
+class ReplaceIn(PlanIn):
+    track_id: str
+    rejected: list[str] = []
+
+
 class SelectionOut(BaseModel):
     artist_name: str
     eligible: int

@@ -78,6 +78,9 @@ export const api = {
   rewind: (id: number, rotationId: number) => request<void>(`/playlists/${id}/history/${rotationId}/rewind`, "POST"),
   rotationTracks: (id: number, rotationId: number) => request<RotationTrack[]>(`/playlists/${id}/history/${rotationId}`),
   rotate: (id: number, dryRun: boolean) => request<Rotation>(`/playlists/${id}/rotate?dry_run=${dryRun}`, "POST"),
+  regenerate: (id: number) => request<Rotation>(`/playlists/${id}/preview`, "POST"),
+  replaceSong: (id: number, order: Pick[], trackId: string, rejected: string[]) =>
+    request<Pick>(`/playlists/${id}/preview/replace`, "POST", { ...plannedTracks(order), track_id: trackId, rejected }),
   rotatePlanned: (id: number, order: Pick[]) =>
     request<Rotation>(`/playlists/${id}/rotate/planned`, "POST", plannedTracks(order)),
   plan: (id: number) => request<Rotation>(`/playlists/${id}/plan`),

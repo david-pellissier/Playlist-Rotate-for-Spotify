@@ -1,4 +1,4 @@
-import { formatDuration } from "../format";
+import { formatDuration, formatTotalDuration } from "../format";
 import type { Rotation } from "../types";
 
 const SOURCE_BADGES = {
@@ -7,9 +7,11 @@ const SOURCE_BADGES = {
   cooldown: <span className="badge warning">From cooldown</span>,
 };
 
-export default function RotationView({ rotation, busy, onUseNow, onPlan }: {
+export default function RotationView({ rotation, busy, onRegenerate, onReplace, onUseNow, onPlan }: {
   rotation: Rotation;
   busy: boolean;
+  onRegenerate: () => void;
+  onReplace: (trackId: string) => void;
   onUseNow: () => void;
   onPlan: () => void;
 }) {
@@ -18,16 +20,17 @@ export default function RotationView({ rotation, busy, onUseNow, onPlan }: {
       {rotation.dry_run
         ? (
           <div className="notice banner">
-            <strong>{rotation.planned ? "Next rotation" : "Preview"}</strong>
+            <span><strong>{rotation.planned ? "Next rotation" : "Preview"}</strong> · {summary(rotation)}</span>
             <div className="actions">
+              <button className="small" disabled={busy} onClick={onRegenerate}>Regenerate</button>
               {!rotation.planned && (
-                <button className="small" disabled={busy || !rotation.order.length} onClick={onPlan}>Use for next rotation</button>
+                <button className="small" disabled={busy || !rotation.order.length} onClick={onPlan}>Save next rotation</button>
               )}
               <button className="small primary" disabled={busy || !rotation.order.length} onClick={onUseNow}>Use now</button>
             </div>
           </div>
         )
-        : <p className="success"><strong>Playlist updated</strong></p>}
+        : <p className="success"><strong>Playlist updated</strong> · {summary(rotation)}</p>}
       {rotation.skipped_artists.length > 0 && (
         <p className="muted">
           <strong>Sitting out:</strong> {rotation.skipped_artists.join(", ")}
@@ -46,8 +49,13 @@ export default function RotationView({ rotation, busy, onUseNow, onPlan }: {
             <ul className="plain">
               {selection.picks.map((pick) => (
                 <li key={pick.track_id} className="pick">
-                  <span className="row">{pick.name}{SOURCE_BADGES[pick.source]}</span>
-                  <small>{pick.album_name}</small>
+                  <div>
+                    <span className="row">{pick.name}{SOURCE_BADGES[pick.source]}</span>
+                    <small>{pick.album_name}</small>
+                  </div>
+                  {rotation.dry_run && (
+                    <ReplaceButton name={pick.name} disabled={busy} onClick={() => onReplace(pick.track_id)} />
+                  )}
                 </li>
               ))}
               {selection.picks.length === 0 && <li className="error">No eligible songs</li>}
@@ -84,5 +92,26 @@ export default function RotationView({ rotation, busy, onUseNow, onPlan }: {
         </table>
       </div>
     </div>
+  );
+}
+
+function summary({ order }: Rotation): string {
+  const count = (amount: number, noun: string) => `${amount} ${noun}${amount === 1 ? "" : "s"}`;
+  const newReleases = order.filter((pick) => pick.source === "new").length;
+  return [
+    count(order.length, "song"),
+    formatTotalDuration(order.reduce((total, pick) => total + pick.duration, 0)),
+    count(new Set(order.map((pick) => pick.artist_name)).size, "artist"),
+    ...(newReleases ? [count(newReleases, "new release")] : []),
+  ].join(" · ");
+}
+
+function ReplaceButton({ name, disabled, onClick }: { name: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button className="icon-button" aria-label={`Replace ${name}`} title="Replace" disabled={disabled} onClick={onClick}>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5" />
+      </svg>
+    </button>
   );
 }

@@ -10,12 +10,14 @@ from sqlalchemy.orm import Session
 
 from ..catalog import Entry, album_automatic_exclusion, load_catalog, song_artist_id
 from ..db import get_session
-from ..models import Album, DisabledAlbum, EnabledAlbum, EnabledTrack, Playlist, PlaylistTrack, Rule, Track, utcnow
+from ..models import Album, Artist, DisabledAlbum, EnabledAlbum, EnabledTrack, Playlist, PlaylistTrack, Rule, Track, utcnow
 from ..progress import running_jobs
-from ..rotation import Pick, RotationPlan, new_release_cutoff, refresh_catalog, replay_plan, rotate
+from ..rotation import (
+    Pick, RotationPlan, new_release_cutoff, plan_rotation, refresh_catalog, replacement_pick, replay_plan, rotate,
+)
 from ..schemas import (
     AlbumOut, ArtistOut, CatalogOut, PickOut, PlaylistIn, PlaylistOut, PlaylistSummary, ProgressOut,
-    EnabledIn, PlanIn, RotationOut, RuleIn, RuleOut, SelectionOut, TrackOut,
+    EnabledIn, PlanIn, ReplaceIn, RotationOut, RuleIn, RuleOut, SelectionOut, TrackOut,
 )
 from ..links import playlist_scope
 
@@ -282,6 +284,26 @@ async def rotate_playlist(
     session: Session = Depends(get_session),
 ):
     return rotation_out(await rotate(session, playlist, dry_run), dry_run)
+
+
+@router.post("/{playlist_id}/preview", response_model=RotationOut)
+def regenerate_preview(playlist: Playlist = Depends(get_playlist), session: Session = Depends(get_session)):
+    return rotation_out(plan_rotation(session, playlist, playlist_scope(session, playlist), utcnow()), True)
+
+
+@router.post("/{playlist_id}/preview/replace", response_model=PickOut)
+def replace_song(data: ReplaceIn, playlist: Playlist = Depends(get_playlist), session: Session = Depends(get_session)):
+    track = session.get(Track, data.track_id)
+    artist = track and session.get(Artist, song_artist_id(track, track.album))
+    if artist is None:
+        raise HTTPException(404, "Track not found")
+    catalog = load_catalog(session, playlist, playlist_scope(session, playlist), [artist.id])
+    others = [planned for planned in planned_tracks(data) if planned[0] != track.id]
+    entries = [entry for entry in catalog.get(artist.id, []) if entry.track.id != track.id]
+    pick = replacement_pick(playlist, entries, others, data.rejected, utcnow())
+    if pick is None:
+        raise HTTPException(409, f"No other song available for {artist.name}")
+    return pick_out(pick, artist.name)
 
 
 @router.post("/{playlist_id}/rotate/planned", response_model=RotationOut)
