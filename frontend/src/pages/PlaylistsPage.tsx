@@ -33,11 +33,6 @@ export default function PlaylistsPage() {
       <div className="page-header">
         <div className="page-title">
           <h1>Playlists</h1>
-          {!!playlists?.length && (
-            <p className="muted">
-              {playlists.length} {playlists.length === 1 ? "playlist" : "playlists"} · {playlists.filter((p) => p.enabled).length} on schedule
-            </p>
-          )}
         </div>
         <div className="actions">
           <Link className="button" to="/settings">Settings</Link>

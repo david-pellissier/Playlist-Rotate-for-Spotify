@@ -55,8 +55,7 @@ export default function ImportPlaylist({ onImported }: { onImported: (playlist: 
       {conflict && (
         <div className="modal-backdrop">
           <div className="modal" role="dialog" aria-modal="true" aria-labelledby="import-conflict-title">
-            <h2 id="import-conflict-title">Playlist already exists</h2>
-            <p>{conflict.message}.</p>
+            <h2 id="import-conflict-title">{conflict.message}</h2>
             <ul className="plain">
               <li><strong>Erase:</strong> replace its configuration, keep its song history.</li>
               <li><strong>Make a copy:</strong> import under a new name, paused.</li>

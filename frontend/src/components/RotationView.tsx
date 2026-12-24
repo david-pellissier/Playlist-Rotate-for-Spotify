@@ -18,7 +18,7 @@ export default function RotationView({ rotation, busy, onUseNow, onPlan }: {
       {rotation.dry_run
         ? (
           <div className="notice banner">
-            <span><strong>{rotation.planned ? "Next rotation" : "Preview"}</strong> · {rotation.order.length} songs</span>
+            <strong>{rotation.planned ? "Next rotation" : "Preview"}</strong>
             <div className="actions">
               {!rotation.planned && (
                 <button className="small" disabled={busy || !rotation.order.length} onClick={onPlan}>Use for next rotation</button>
@@ -27,7 +27,7 @@ export default function RotationView({ rotation, busy, onUseNow, onPlan }: {
             </div>
           </div>
         )
-        : <p className="success"><strong>Playlist updated</strong> · {rotation.order.length} songs</p>}
+        : <p className="success"><strong>Playlist updated</strong></p>}
       {rotation.skipped_artists.length > 0 && (
         <p className="muted">
           <strong>Sitting out:</strong> {rotation.skipped_artists.join(", ")}

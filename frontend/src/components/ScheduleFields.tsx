@@ -14,12 +14,10 @@ export default function ScheduleFields({ form, isNew, onChange }: {
         <label className={form.enabled ? "selected" : ""}>
           <input type="radio" name="schedule" checked={form.enabled} onChange={() => onChange("enabled", true)} />
           <strong>Active</strong>
-          <small>Rotates on schedule</small>
         </label>
         <label className={form.enabled ? "" : "selected paused"}>
           <input type="radio" name="schedule" checked={!form.enabled} onChange={() => onChange("enabled", false)} />
           <strong>Paused</strong>
-          <small>Manual rotations only</small>
         </label>
       </div>
       <div className="field-grid">

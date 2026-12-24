@@ -86,7 +86,7 @@ export default function SettingsPage() {
             <Checkbox label="Exclude duplicates" checked={form.exclude_duplicates} onChange={(v) => set("exclude_duplicates", v)} />
             <Checkbox
               label="Albums only"
-              info="Singles and EPs are excluded. They are only downloaded if another playlist with the same artist uses them."
+              info="Singles and EPs are only downloaded if another playlist with the same artist uses them."
               checked={form.albums_only}
               onChange={(v) => set("albums_only", v)}
             />
@@ -94,7 +94,7 @@ export default function SettingsPage() {
           <div className="actions">
             {save.error && <span className="error">{save.error}</span>}
             {saved && <span className="success">Saved</span>}
-            <button className="primary" disabled={save.busy}>Save defaults</button>
+            <button className="primary" disabled={save.busy}>Save</button>
           </div>
         </Panel>
       </form>

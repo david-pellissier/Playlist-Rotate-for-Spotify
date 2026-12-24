@@ -124,7 +124,6 @@ export default function PlaylistFormPage() {
         <div className="field-grid three-columns">
           <NumberField
             label="Artists per rotation"
-            info="Leave empty to include every artist."
             min={1}
             value={form.max_artists}
             onChange={(v) => set("max_artists", v)}
@@ -134,7 +133,7 @@ export default function PlaylistFormPage() {
           <label>
             <span>
               Artist choice
-              <InfoTip text="Used when artists per rotation is limited. Fair picks the artists left out the longest first." />
+              <InfoTip text="Fair picks the artists left out the longest first." />
             </span>
             <select
               value={form.artist_selection}
@@ -147,7 +146,7 @@ export default function PlaylistFormPage() {
           </label>
           <Checkbox
             label="New releases first"
-            info="Used when artists per rotation is limited. Artists with a new release are picked before the others."
+            info="Artists with a new release are picked before the others."
             checked={form.new_releases_first}
             disabled={form.max_artists === null}
             onChange={(v) => set("new_releases_first", v)}
@@ -181,7 +180,7 @@ export default function PlaylistFormPage() {
           <Checkbox label="Exclude duplicates" checked={form.exclude_duplicates} onChange={(v) => set("exclude_duplicates", v)} />
           <Checkbox
             label="Albums only"
-            info="Singles and EPs are excluded. They are only downloaded if another playlist with the same artist uses them."
+            info="Singles and EPs are only downloaded if another playlist with the same artist uses them."
             checked={form.albums_only}
             onChange={(v) => set("albums_only", v)}
           />
@@ -204,7 +203,7 @@ export default function PlaylistFormPage() {
         </div>
       </Panel>
 
-      <Panel title="Playlist rules" info="Only apply to this playlist. Changes are saved immediately.">
+      <Panel title="Playlist rules" info="Changes are saved immediately.">
         {id ? (
           <RuleList
             rules={playlistRules}
@@ -226,7 +225,7 @@ export default function PlaylistFormPage() {
         {id && <button type="button" className="ghost danger" disabled={save.busy} onClick={remove}>Delete</button>}
         {save.error && <span className="error">{save.error}</span>}
         <Link className="button" to={backTo}>Cancel</Link>
-        <button className="primary" disabled={save.busy}>{id ? "Save changes" : "Create playlist"}</button>
+        <button className="primary" disabled={save.busy}>{id ? "Save" : "Create"}</button>
       </div>
     </form>
   );

@@ -1526,20 +1526,15 @@ tbody tr.history-detail:hover td {
 }
 
 .segmented label {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 10px;
-  row-gap: 2px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
   padding: 14px 16px;
   border-radius: var(--radius);
   background: var(--surface-muted);
   color: var(--text);
   cursor: pointer;
-}
-
-.segmented input {
-  grid-row: span 2;
-  margin-top: 2px;
 }
 
 .segmented label.selected {

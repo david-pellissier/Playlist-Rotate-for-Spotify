@@ -202,14 +202,10 @@ function ArtistAvatar({ name, image }: { name: string; image: string | null }) {
 
 function Pager({ catalog, onPage }: { catalog: Catalog; onPage: (page: number) => void }) {
   const pages = Math.max(1, Math.ceil(catalog.total_artists / catalog.page_size));
-  const first = (catalog.page - 1) * catalog.page_size + 1;
-  const last = Math.min(catalog.page * catalog.page_size, catalog.total_artists);
   return (
     <div className="pager">
       <span className="muted">
-        {catalog.total_artists > catalog.page_size
-          ? `Artists ${first}–${last} of ${catalog.total_artists}`
-          : `${catalog.total_artists} ${catalog.total_artists === 1 ? "artist" : "artists"}`}
+        {`${catalog.total_artists} ${catalog.total_artists === 1 ? "artist" : "artists"}`}
         {` · ${catalog.total_tracks} ${catalog.total_tracks === 1 ? "song" : "songs"}`}
       </span>
       {pages > 1 && (

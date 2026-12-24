@@ -38,16 +38,11 @@ export function useJobProgress(playlistId: number, requestPending: boolean, onFi
 }
 
 export default function JobProgress({ progress }: { progress: Progress }) {
-  const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : undefined;
   return (
     <div className="job-progress">
       <div className="job-progress-label">
         <span>{progress.step}…</span>
-        {progress.total > 0 && (
-          <span className="muted">
-            {progress.done} / {progress.total} · {percent}%
-          </span>
-        )}
+        {progress.total > 0 && <span className="muted">{progress.done} / {progress.total}</span>}
       </div>
       <progress value={progress.total ? progress.done : undefined} max={progress.total || undefined} />
     </div>

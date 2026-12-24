@@ -97,7 +97,9 @@ export default function PlaylistPage() {
           <PlaylistCover name={playlist.name} url={playlist.cover_url} size="large" />
         </div>
         <div className="page-title">
-          <span className="hero-eyebrow">Playlist · {playlist.spotify_target}</span>
+          {playlist.spotify_target !== playlist.name && (
+            <span className="hero-eyebrow">Playlist · {playlist.spotify_target}</span>
+          )}
           <h1>{playlist.name}</h1>
           <div className="actions">
             <ScheduleToggle enabled={playlist.enabled} error={playlist.last_error} busy={working} onToggle={toggleSchedule} />
@@ -114,7 +116,7 @@ export default function PlaylistPage() {
       </div>
 
       <div className="stats">
-        <Stat label="Next rotation" value={playlist.enabled ? formatDate(playlist.next_rotation_at) : "Paused"} />
+        <Stat label="Next rotation" value={playlist.enabled ? formatDate(playlist.next_rotation_at) : "—"} />
         <Stat label="Schedule" value={formatSchedule(playlist.update_interval_days, playlist.rotation_time)} />
         <Stat
           label="Songs per rotation"
@@ -129,9 +131,7 @@ export default function PlaylistPage() {
       {playlist.last_error && <p className="error"><strong>Last rotation failed:</strong> {playlist.last_error}</p>}
       {playlist.planned_count > 0 && (
         <div className="notice banner">
-          <span>
-            <strong>Next rotation planned.</strong> It will use the {playlist.planned_count} songs picked from a preview.
-          </span>
+          <strong>Next rotation planned</strong>
           <button className="small" disabled={working} onClick={cancelPlan}>Cancel plan</button>
         </div>
       )}
@@ -150,7 +150,6 @@ export default function PlaylistPage() {
         ? <RotationView rotation={rotation} busy={working} onUseNow={useNow} onPlan={planNext} />
         : (
           <div className="empty-state">
-            <h2>No preview yet</h2>
             <button disabled={working} onClick={() => rotate(true)}>Preview the next rotation</button>
           </div>
         ))}

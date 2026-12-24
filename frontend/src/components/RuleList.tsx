@@ -24,24 +24,24 @@ export default function RuleList(props: {
 
   return (
     <div className="stack">
-      <div className="chips">
-        {props.rules.map((rule) => (
-          <span key={rule.id} className="chip">
-            {rule.kind === "regex" && <span className="chip-kind">regex</span>}
-            {rule.pattern}
-            <button
-              type="button"
-              aria-label={`Remove ${rule.pattern}`}
-              title="Remove"
-              disabled={action.busy}
-              onClick={() => action.run(() => props.onDelete(rule.id))}
-            >
-              ×
-            </button>
-          </span>
-        ))}
-        {props.rules.length === 0 && <span className="muted">No rules yet.</span>}
-      </div>
+      {props.rules.length > 0 && (
+        <div className="chips">
+          {props.rules.map((rule) => (
+            <span key={rule.id} className="chip">
+              {rule.kind === "regex" && <span className="chip-kind">regex</span>}
+              {rule.pattern}
+              <button
+                type="button"
+                aria-label={`Remove ${rule.pattern}`}
+                disabled={action.busy}
+                onClick={() => action.run(() => props.onDelete(rule.id))}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
       <div className="rule-form">
         <select aria-label="Rule type" value={kind} onChange={(e) => setKind(e.target.value as RuleKind)}>
           <option value="keyword">Keyword</option>

@@ -59,7 +59,7 @@ export default function HistoryView({ playlistId, version, onRewound }: {
             <tr>
               <th>Date</th>
               <th className="hide-sm">Trigger</th>
-              <th>Result</th>
+              <th>Status</th>
               <th className="numeric hide-sm">Songs</th>
               <th className="numeric hide-sm">New releases</th>
               <th />
@@ -116,13 +116,8 @@ function HistoryRow({ playlistId, rotation, open, busy, onToggle, onRewind }: {
         <td className="hide-sm"><span className="badge">{trigger}</span></td>
         <td>
           {rotation.error
-            ? <span className="badge danger" title={rotation.error}>Failed</span>
-            : (
-              <span className="badges">
-                <span className="badge success">Updated</span>
-                {rotation.current && <span className="badge accent">Current</span>}
-              </span>
-            )}
+            ? <span className="badge danger">Failed</span>
+            : rotation.current && <span className="badge accent">Current</span>}
         </td>
         <td className="numeric hide-sm">{rotation.error ? "—" : rotation.track_count}</td>
         <td className="numeric hide-sm">{rotation.error ? "—" : rotation.new_releases}</td>
@@ -142,14 +137,7 @@ function HistoryRow({ playlistId, rotation, open, busy, onToggle, onRewind }: {
           <td colSpan={6}>
             <RotationTracks playlistId={playlistId} rotationId={rotation.id} />
             <div className="history-actions">
-              <button
-                className="small"
-                disabled={busy || rotation.current}
-                title={rotation.current ? "These songs are already in the playlist" : undefined}
-                onClick={onRewind}
-              >
-                Rewind to these songs
-              </button>
+              <button className="small" disabled={busy || rotation.current} onClick={onRewind}>Rewind</button>
             </div>
           </td>
         </tr>

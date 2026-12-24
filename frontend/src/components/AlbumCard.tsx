@@ -27,7 +27,7 @@ export default function AlbumCard({ album, open, busy, onToggleOpen, onToggleAlb
         </div>
         <AlbumStatus album={album} />
         <button className="small" disabled={busy} onClick={onToggleAlbum}>
-          {album.exclusion ? "Enable album" : "Disable album"}
+          {album.exclusion ? "Enable" : "Disable"}
         </button>
       </header>
       {open && (
@@ -59,12 +59,13 @@ export default function AlbumCard({ album, open, busy, onToggleOpen, onToggleAlb
 
 function AlbumStatus({ album }: { album: CatalogAlbum }) {
   if (album.excluded_by === "auto") return <span className="badge warning">Excluded: {album.exclusion}</span>;
-  if (album.excluded_by === "user") return <span className="badge warning">Album disabled</span>;
+  if (album.excluded_by === "user") return <span className="badge warning">Disabled</span>;
   if (album.forced) return <span className="badge info">Enabled manually</span>;
   return null;
 }
 
 function TrackStatus({ track }: { track: CatalogTrack }) {
+  if (track.excluded_by === "album") return null;
   if (track.exclusion) return <span className="badge">{track.exclusion}</span>;
   return (
     <span className="badges">
@@ -72,7 +73,6 @@ function TrackStatus({ track }: { track: CatalogTrack }) {
       {track.new_release && <span className="badge info">New release</span>}
       {track.current && <span className="badge accent">In playlist</span>}
       {track.cooldown > 0 && <span className="badge warning">Cooldown {track.cooldown}</span>}
-      {!track.current && track.cooldown === 0 && <span className="badge success">Available</span>}
     </span>
   );
 }
